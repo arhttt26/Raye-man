@@ -1,0 +1,758 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>رأی من</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800&display=swap">
+<style>
+/* Layout concept: a school ballot room. Voters meet a plain ballot paper (name, then a list of candidates with their promises);
+   the admin gets a four-part desk (live results, candidates, students, settings). One cobalt "ink" accent, cool grey paper. */
+:root{
+  --bg:#ECEFF5; --surface:#FFFFFF; --surface-2:#F4F6FA; --ink:#16203A; --muted:#55617A; --line:#D5DAE6;
+  --accent:#2747C9; --accent-ink:#FFFFFF; --accent-soft:#E2E8FF;
+  --good:#1B7A4D; --good-soft:#DCF2E6; --bad:#B0352D; --bad-soft:#FBE3E0; --on-bad:#FFFFFF; --warn:#80580A; --warn-soft:#FAEFD0;
+  --bar:#7E96E8; --bar-lead:#2747C9;
+  --font:'Vazirmatn',Tahoma,'Segoe UI',system-ui,sans-serif;
+  direction:rtl;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0E1424; --surface:#172036; --surface-2:#1E2842; --ink:#E7EBF5; --muted:#9BA6BD; --line:#2B3552;
+    --accent:#86A0FF; --accent-ink:#0C1330; --accent-soft:#243157;
+    --good:#58C78F; --good-soft:#143A2A; --bad:#FF8E84; --bad-soft:#3F1B18; --on-bad:#2A0A07; --warn:#E6B94A; --warn-soft:#3A2D0E;
+    --bar:#4E66B8; --bar-lead:#86A0FF; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0E1424; --surface:#172036; --surface-2:#1E2842; --ink:#E7EBF5; --muted:#9BA6BD; --line:#2B3552;
+  --accent:#86A0FF; --accent-ink:#0C1330; --accent-soft:#243157;
+  --good:#58C78F; --good-soft:#143A2A; --bad:#FF8E84; --bad-soft:#3F1B18; --on-bad:#2A0A07; --warn:#E6B94A; --warn-soft:#3A2D0E;
+  --bar:#4E66B8; --bar-lead:#86A0FF; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.75}
+.wrap{max-width:980px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-bottom:48px}
+h1,h2,h3{margin:0;line-height:1.4;text-wrap:balance}
+h1{font-size:22px;font-weight:800} h2{font-size:18px;font-weight:800} h3{font-size:15px;font-weight:700}
+p{margin:0}
+.muted{color:var(--muted)}
+button,input,textarea{font:inherit;color:inherit}
+input,textarea{background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;min-width:0}
+textarea{min-height:110px;resize:vertical}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+label{display:flex;flex-direction:column;gap:4px;font-weight:500;font-size:14px;min-width:0}
+
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-block:20px 16px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:24px}
+.brand svg{width:36px;height:36px;color:var(--accent);flex:none}
+.tabs,.seg{display:flex;gap:4px;background:var(--surface);border:1px solid var(--line);padding:4px;border-radius:12px;max-width:100%;overflow-x:auto}
+.tab,.segb{border:0;background:transparent;border-radius:9px;padding:7px 18px;font-weight:700;cursor:pointer;color:var(--muted);white-space:nowrap}
+.tab[aria-selected="true"],.segb[aria-selected="true"]{background:var(--accent);color:var(--accent-ink)}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:9px 16px;font-weight:700;cursor:pointer;min-height:42px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.danger{background:var(--bad);border-color:var(--bad);color:var(--on-bad)}
+.btn.sm{min-height:34px;padding:4px 12px;font-size:13px}
+.btn.wide{width:100%}
+.btn[disabled]{opacity:.55;cursor:not-allowed}
+.btn.txt-bad{color:var(--bad)}
+
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px}
+.stack{display:flex;flex-direction:column;gap:16px}
+.note{background:var(--surface);border:1px dashed var(--line);border-radius:14px;padding:22px;text-align:center;color:var(--muted)}
+.banner{background:var(--warn-soft);color:var(--warn);border-radius:10px;padding:10px 14px;margin-bottom:12px;font-size:14px}
+.err{color:var(--bad);font-weight:500;min-height:1.7em}
+
+/* ballot */
+.login{max-width:520px;margin:12px auto 0;display:flex;flex-direction:column;gap:14px}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:480px){.fields{grid-template-columns:1fr}}
+.paper{display:flex;flex-direction:column;gap:16px}
+.paper-head{display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:space-between}
+.who{display:flex;align-items:center;gap:12px;min-width:0}
+.who b{font-size:17px}
+.counter{font-weight:700;color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:3px 14px;white-space:nowrap}
+.av{position:relative;display:inline-grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font-weight:800;overflow:hidden;flex:none}
+.av.lg{width:64px;height:64px;font-size:22px}
+.av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.opts{display:flex;flex-direction:column;gap:10px}
+.opt{border:1px solid var(--line);border-radius:12px;background:var(--surface-2);overflow:hidden}
+.opt.on{border-color:var(--accent);background:var(--accent-soft)}
+.opt-main{display:flex;align-items:center;gap:12px;width:100%;border:0;background:transparent;padding:14px 16px;cursor:pointer;text-align:start}
+.box{width:26px;height:26px;border-radius:8px;border:2px solid var(--muted);display:grid;place-items:center;flex:none;color:transparent}
+.opt.on .box{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.box svg{width:16px;height:16px}
+.opt-name{font-weight:800;font-size:17px;flex:1;min-width:0;overflow-wrap:anywhere}
+.opt-count{color:var(--muted);font-size:13px;white-space:nowrap}
+details.pr{border-top:1px solid var(--line);padding:0 16px}
+details.pr summary{cursor:pointer;padding:9px 0;font-size:14px;color:var(--muted);font-weight:500}
+.plist{list-style:none;margin:0;padding:0 0 12px;display:flex;flex-direction:column;gap:8px}
+.plist li{display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap}
+.plist .t{flex:1 1 220px;min-width:0;overflow-wrap:anywhere}
+.chip{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:1px 10px;font-size:12.5px;font-weight:700;white-space:nowrap}
+.chip i{font-style:normal}
+.chip.good{background:var(--good-soft);color:var(--good)}
+.chip.bad{background:var(--bad-soft);color:var(--bad)}
+.chip.warn{background:var(--warn-soft);color:var(--warn)}
+.chip.mute{background:var(--surface-2);color:var(--muted)}
+.foot-actions{display:flex;gap:10px;flex-wrap:wrap}
+.foot-actions .btn{flex:1 1 160px}
+.review{background:var(--surface-2);border-radius:12px;padding:14px 16px}
+.review ul{margin:6px 0 0;padding-inline-start:20px}
+.done{max-width:520px;margin:12px auto 0;text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px}
+.stamp{display:inline-grid;place-items:center;width:150px;height:150px;border:5px solid var(--good);color:var(--good);border-radius:50%;font-weight:800;font-size:26px;line-height:1.3;transform:rotate(-8deg);outline:2px solid var(--good);outline-offset:-14px;animation:pop .45s ease-out}
+@keyframes pop{from{transform:rotate(-24deg) scale(1.6);opacity:0}to{transform:rotate(-8deg) scale(1);opacity:1}}
+
+/* admin */
+.admin-bar{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+.panel{display:flex;flex-direction:column;gap:16px}
+.addrow{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.addrow>label,.addrow>input{flex:1 1 180px}
+.sect-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.live{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--good)}
+.live::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--good);animation:pulse 1.6s infinite}
+@keyframes pulse{50%{opacity:.25}}
+.meter{height:8px;border-radius:99px;background:var(--surface-2);overflow:hidden;margin-top:8px}
+.meter>div{height:100%;background:var(--accent);transition:width .5s}
+.chart{overflow-x:auto;padding-bottom:4px}
+.plot{position:relative;padding-top:26px}
+.grid{position:absolute;top:0;height:var(--ph);inset-inline:0;pointer-events:none}
+.gl{position:absolute;inset-inline:34px 0;border-top:1px dashed var(--line)}
+.gl span{position:absolute;inset-inline-start:-34px;width:28px;text-align:end;transform:translateY(-50%);font-size:11.5px;color:var(--muted)}
+.cols{--ph:260px;position:relative;display:flex;gap:12px;padding-inline-start:34px}
+.col{flex:1 1 72px;min-width:72px;display:flex;flex-direction:column;align-items:center}
+.barbox{height:var(--ph);width:100%;display:flex;align-items:flex-end;justify-content:center}
+.bar{position:relative;width:min(56px,72%);background:var(--bar);border-radius:8px 8px 0 0;transition:height .6s ease}
+.bar.lead{background:var(--bar-lead)}
+.val{position:absolute;bottom:100%;inset-inline:-20px;text-align:center;padding-bottom:3px;font-weight:800;font-size:15px}
+.cname{margin-top:8px;font-size:13.5px;font-weight:700;text-align:center;overflow-wrap:anywhere;line-height:1.5}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:8px 10px;text-align:start;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-weight:500;font-size:13px}
+td.n,th.n{font-variant-numeric:tabular-nums}
+.twrap{overflow-x:auto}
+.cand{display:flex;flex-direction:column;gap:12px}
+.cand-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.prow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--line)}
+.prow .t{flex:1 1 200px;min-width:0;overflow-wrap:anywhere}
+.stseg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.stseg button{border:0;background:var(--surface);padding:4px 10px;font-size:12.5px;font-weight:700;cursor:pointer;color:var(--muted)}
+.stseg button+button{border-inline-start:1px solid var(--line)}
+.stseg button[aria-pressed="true"].feasible{background:var(--good-soft);color:var(--good)}
+.stseg button[aria-pressed="true"].infeasible{background:var(--bad-soft);color:var(--bad)}
+.stseg button[aria-pressed="true"].pending{background:var(--warn-soft);color:var(--warn)}
+.list{list-style:none;margin:0;padding:0}
+.srow{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--line)}
+.srow:first-child{border-top:0}
+.row-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+details.bulk{background:var(--surface-2);border-radius:12px;padding:10px 14px}
+details.bulk summary{cursor:pointer;font-weight:700}
+details.bulk .in{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+.sw{display:inline-flex;align-items:center;gap:10px;border:0;background:transparent;cursor:pointer;font-weight:700}
+.sw i{width:46px;height:26px;border-radius:99px;background:var(--line);position:relative;transition:background .2s}
+.sw i::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:20px;height:20px;border-radius:50%;background:var(--surface);transition:inset-inline-start .2s}
+.sw[aria-checked="true"] i{background:var(--good)}
+.sw[aria-checked="true"] i::after{inset-inline-start:23px}
+.stepper{display:inline-flex;align-items:center;gap:12px}
+.stepper b{min-width:2ch;text-align:center;font-size:20px}
+.steps{margin:0;padding-inline-start:22px;display:flex;flex-direction:column;gap:6px}
+.kv{display:flex;flex-direction:column;gap:10px}
+#toast{position:fixed;inset-inline:0;bottom:calc(16px + env(safe-area-inset-bottom,0px));display:flex;justify-content:center;pointer-events:none;padding:0 16px;z-index:20}
+#toast div{background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:12px;font-weight:700;box-shadow:0 6px 24px rgba(0,0,0,.25)}
+#toast div.bad{background:var(--bad);color:var(--on-bad)}
+.foot{margin-top:28px;text-align:center}
+.pin{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;justify-content:center}
+.pin input{max-width:200px}
+@media (max-width:480px){.cols{--ph:210px}.card{padding:16px}}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+
+[hidden]{display:none!important}
+html,body{margin:0}
+body{min-height:100vh}
+.banner{margin-top:4px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="6" y="17" width="28" height="19" rx="3"/><path d="M14 17v-3M26 17v-3M15 23h10"/><path d="M13 12.5V5h14v7.5"/><path d="M17 9h6"/>
+      </svg>
+      <span>رأی من</span>
+    </div>
+    <nav class="tabs" aria-label="بخش‌ها">
+      <button class="tab" id="tab-ballot" data-act="view" data-v="ballot" aria-selected="true">صندوق</button>
+      <button class="tab" id="tab-admin" data-act="view" data-v="admin" aria-selected="false" hidden>ادمین</button>
+    </nav>
+  </header>
+
+  <div id="banner"></div>
+
+  <main>
+    <section id="view-ballot"><div id="b-root"></div></section>
+
+    <section id="view-admin" hidden>
+      <div class="admin-bar">
+        <div class="seg" role="tablist" aria-label="بخش‌های ادمین">
+          <button class="segb" data-act="sub" data-sub="results" aria-selected="true">نتایج زنده</button>
+          <button class="segb" data-act="sub" data-sub="cands" aria-selected="false">کاندیدها و وعده‌ها</button>
+          <button class="segb" data-act="sub" data-sub="studs" aria-selected="false">عکس دانش‌آموزان</button>
+          <button class="segb" data-act="sub" data-sub="settings" aria-selected="false">تنظیمات</button>
+        </div>
+        <button class="btn sm" data-act="logout">خروج از ادمین</button>
+      </div>
+
+      <div class="panel" id="p-results"></div>
+
+      <div class="panel" id="p-cands" hidden>
+        <form class="card addrow" data-submit="add-cand">
+          <label>نام کاندید<input id="cand-name" maxlength="60" autocomplete="off" placeholder="مثلاً سارا احمدی"></label>
+          <button class="btn primary">افزودن کاندید</button>
+        </form>
+        <div id="cand-list" class="stack"></div>
+      </div>
+
+      <div class="panel" id="p-studs" hidden>
+        <p class="muted">این بخش اختیاری است و فقط برای گذاشتن عکس لازم است. رأی‌دهندگان نیازی به ثبت قبلی ندارند؛ اگر نامشان اینجا باشد، عکسشان هنگام رأی نمایش داده می‌شود.</p>
+        <form class="card addrow" data-submit="add-student">
+          <label>نام<input id="st-first" maxlength="40" autocomplete="off"></label>
+          <label>نام خانوادگی<input id="st-last" maxlength="60" autocomplete="off"></label>
+          <button class="btn primary">افزودن دانش‌آموز</button>
+        </form>
+        <div class="card stack">
+          <div class="sect-head"><h2 id="stu-title">دانش‌آموزان</h2></div>
+          <input id="stu-search" placeholder="جستجوی نام" autocomplete="off">
+          <ul class="list" id="stu-list"></ul>
+        </div>
+      </div>
+
+      <div class="panel" id="p-settings"></div>
+    </section>
+
+    <section id="view-login" hidden><div id="login-root"></div></section>
+  </main>
+
+  <footer class="foot" id="foot"></footer>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+(()=>{
+'use strict';
+const SUPABASE_URL='https://hcvyufhlcmwywzkudiya.supabase.co';
+const SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imhjdnl1ZmhsY213eXd6a3VkaXlhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ3MzgxODYsImV4cCI6MjExMDMxNDE4Nn0.AQEyuPIZmaU-LGA9S3GSwvezXJ2ixADYVr8cWk-jbYk';
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fa=n=>Number(n||0).toLocaleString('fa-IR');
+const ST={feasible:['قابل انجام','good','✓'],infeasible:['غیرقابل انجام','bad','✕'],pending:['در حال بررسی','warn','…']};
+const chip=s=>{const v=ST[s]||ST.pending;return `<span class="chip ${v[1]}"><i aria-hidden="true">${v[2]}</i>${v[0]}</span>`};
+const CHECK='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.8"/></svg>';
+const note=t=>`<div class="note">${t}</div>`;
+const photoUrl=p=>p?`${SUPABASE_URL}/storage/v1/object/public/photos/${encodeURIComponent(p)}`:null;
+
+let sb=null;
+try{sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true}})}catch(e){console.error(e)}
+
+const S={
+  settings:{maxVotes:1,open:true},candidates:[],promises:[],students:[],votes:[],
+  view:location.hash==='#admin'?'login':'ballot',sub:'results',confirm:null,q:'',busy:false,busyPhoto:null,
+  loaded:false,slow:false,err:'',session:null,isAdmin:false,authReady:false,loginErr:'',loginInfo:'',loginBusy:false,
+  b:{step:'login',student:null,sel:new Set(),confirm:false,busy:false,err:'',open:new Set()}
+};
+let doneTimer=null,toastTimer=null,lastSig='',rtChannel=null,rtTimer=null;
+
+function toast(msg,kind){
+  const t=$('#toast'); t.innerHTML=`<div class="${kind||''}">${esc(msg)}</div>`;
+  clearTimeout(toastTimer); toastTimer=setTimeout(()=>{t.innerHTML=''},3800);
+}
+function errMsg(e){
+  const m=String((e&&e.message)||''), c=e&&e.code;
+  if(c==='23505') return 'این مورد قبلاً اضافه شده است.';
+  if(c==='42501'||/row-level security|permission/i.test(m)) return 'اجازهٔ انجام این کار را ندارید. دوباره وارد ادمین شوید.';
+  if(/Failed to fetch|NetworkError|network/i.test(m)) return 'ارتباط با اینترنت برقرار نیست.';
+  return 'انجام نشد. دوباره تلاش کنید.';
+}
+function voteErr(e){
+  const m=String((e&&e.message)||'');
+  if(/already_voted/.test(m)) return 'با این نام قبلاً رأی ثبت شده است.';
+  if(/closed/.test(m)) return 'صندوق بسته است.';
+  if(/bad_count/.test(m)) return 'تعداد کاندیدهای انتخاب‌شده مجاز نیست.';
+  if(/bad_candidate/.test(m)) return 'فهرست کاندیدها تغییر کرده است. صفحه را دوباره باز کنید.';
+  if(/name_required/.test(m)) return 'نام و نام خانوادگی را کامل بنویسید.';
+  return errMsg(e);
+}
+function setHTML(el,html){
+  if(!el) return;
+  const act=document.activeElement, keep={};
+  el.querySelectorAll('[data-keep]').forEach(i=>{keep[i.id]=i.value});
+  const fid=act&&el.contains(act)&&act.id?act.id:null; const pos=fid&&act.selectionStart!=null?act.selectionStart:null;
+  el.innerHTML=html;
+  for(const id in keep){const n=document.getElementById(id); if(n) n.value=keep[id];}
+  if(fid){const n=document.getElementById(fid); if(n){n.focus(); if(pos!=null){try{n.setSelectionRange(pos,pos)}catch(_){}}}}
+}
+const q=async p=>{const r=await p; if(r.error) throw r.error; return r.data};
+const initial=st=>(st.first||'?').trim().charAt(0);
+const avatar=(st,lg)=>`<span class="av${lg?' lg':''}"><b>${esc(initial(st))}</b>${st.photo?`<img src="${esc(photoUrl(st.photo))}" alt="">`:''}</span>`;
+const pBy=id=>S.promises.filter(p=>p.candidateId===id);
+
+/* ---------- ballot ---------- */
+function ballotHTML(){
+  const B=S.b;
+  if(!sb) return note('بارگذاری کتابخانهٔ دیتابیس انجام نشد. اینترنت را بررسی کنید و صفحه را دوباره باز کنید.');
+  if(!S.loaded) return note(S.slow?'اتصال به صندوق طول کشیده است. اینترنت را بررسی کنید؛ صفحه خودش دوباره تلاش می‌کند.':'در حال باز کردن صندوق…');
+  if(B.step==='done') return `<div class="card done"><div class="stamp">رأی شما<br>ثبت شد</div><h1>ممنون از مشارکت شما</h1><p class="muted">این صفحه برای نفر بعدی خودکار پاک می‌شود.</p><button class="btn primary" data-act="again">نفر بعدی</button></div>`;
+  if(!S.settings.open) return note('<b>صندوق بسته است.</b><br>رأی‌گیری هنوز شروع نشده یا تمام شده است.');
+  if(!S.candidates.length) return note('<b>هنوز کاندیدی ثبت نشده است.</b><br>ادمین باید کاندیدها را اضافه کند.');
+  const max=Math.min(S.settings.maxVotes,S.candidates.length);
+  if(B.step==='login'){
+    return `<div class="card login">
+      <div><h1>نام خود را وارد کنید</h1><p class="muted">نام و نام خانوادگی خود را کامل بنویسید. نام شما همراه با انتخابتان برای ادمین ثبت می‌شود. هر نفر یک بار رأی می‌دهد و می‌تواند تا ${fa(max)} کاندید را انتخاب کند.</p></div>
+      <form data-submit="login" class="stack">
+        <div class="fields">
+          <label>نام<input id="f-first" data-keep autocomplete="off" maxlength="60"></label>
+          <label>نام خانوادگی<input id="f-last" data-keep autocomplete="off" maxlength="60"></label>
+        </div>
+        <button class="btn primary wide" ${B.busy?'disabled':''}>${B.busy?'در حال بررسی…':'ادامه'}</button>
+        <p class="err" role="alert">${esc(B.err)}</p>
+      </form></div>`;
+  }
+  const st=B.student, n=B.sel.size;
+  const chosen=S.candidates.filter(c=>B.sel.has(c.id));
+  const opts=S.candidates.map(c=>{
+    const on=B.sel.has(c.id), ps=pBy(c.id);
+    return `<div class="opt ${on?'on':''}">
+      <button class="opt-main" data-act="toggle" data-id="${esc(c.id)}" aria-pressed="${on}"><span class="box">${CHECK}</span><span class="opt-name">${esc(c.name)}</span><span class="opt-count">${ps.length?fa(ps.length)+' وعده':'بدون وعده'}</span></button>
+      ${ps.length?`<details class="pr" data-cid="${esc(c.id)}" ${B.open.has(c.id)?'open':''}><summary>دیدن وعده‌ها</summary><ul class="plist">${ps.map(p=>`<li>${chip(p.status)}<span class="t">${esc(p.text)}</span></li>`).join('')}</ul></details>`:''}
+    </div>`;
+  }).join('');
+  return `<div class="card paper">
+    <div class="paper-head">
+      <div class="who">${avatar(st,true)}<div><b>${esc(st.first)} ${esc(st.last)}</b><div class="muted">حداکثر ${fa(max)} کاندید را انتخاب کنید</div></div></div>
+      <span class="counter">${fa(n)} از ${fa(max)}</span>
+    </div>
+    <p class="muted">برچسب‌های کنار هر وعده را ادمین پس از بررسی ثبت کرده است.</p>
+    <div class="opts">${opts}</div>
+    ${B.confirm?`<div class="review"><b>انتخاب شما</b><ul>${chosen.map(c=>`<li>${esc(c.name)}</li>`).join('')}</ul><p class="muted">بعد از ثبت نهایی، رأی قابل تغییر نیست.</p></div>`:''}
+    <p class="err" role="alert">${esc(B.err)}</p>
+    <div class="foot-actions">
+      ${B.confirm
+        ?`<button class="btn primary" data-act="cast" ${B.busy?'disabled':''}>${B.busy?'در حال ثبت…':'ثبت نهایی رأی'}</button><button class="btn" data-act="back" ${B.busy?'disabled':''}>بازگشت و ویرایش</button>`
+        :`<button class="btn primary" data-act="review" ${n?'':'disabled'}>بررسی و ثبت رأی</button><button class="btn" data-act="cancel-ballot">انصراف</button>`}
+    </div>
+  </div>`;
+}
+function resetBallot(){
+  clearTimeout(doneTimer);
+  S.b={step:'login',student:null,sel:new Set(),confirm:false,busy:false,err:'',open:new Set()};
+  render();
+}
+
+/* ---------- login ---------- */
+function loginHTML(){
+  if(!sb) return note('بارگذاری کتابخانهٔ دیتابیس انجام نشد.');
+  if(!S.authReady) return note('در حال بررسی ورود…');
+  const needCode=!!S.session&&!S.isAdmin;
+  return `<div class="card login">
+    <div><h1>ورود ادمین</h1><p class="muted">${needCode?'این حساب هنوز ادمین نیست. کد راه‌اندازی را وارد کنید.':'با ایمیل و رمز ادمین وارد شوید. بار اول، حساب بسازید و «کد راه‌اندازی» را وارد کنید.'}</p></div>
+    <form data-submit="signin" class="stack">
+      ${S.session?`<p>وارد شده با <b dir="ltr">${esc(S.session.user.email||'')}</b></p>`:`
+      <label>ایمیل<input id="l-email" data-keep type="email" dir="ltr" autocomplete="username"></label>
+      <label>رمز (حداقل ۶ کاراکتر)<input id="l-pass" data-keep type="password" dir="ltr" autocomplete="current-password"></label>`}
+      <label>کد راه‌اندازی (فقط بار اول)<input id="l-code" data-keep dir="ltr" autocomplete="off"></label>
+      <div class="foot-actions">
+        <button class="btn primary" ${S.loginBusy?'disabled':''}>${S.session?'تأیید کد':'ورود'}</button>
+        ${S.session?'<button type="button" class="btn" data-act="logout">خروج از این حساب</button>':'<button type="button" class="btn" data-act="signup">ساخت حساب جدید</button>'}
+      </div>
+      <p class="err" role="alert">${esc(S.loginErr)}</p>
+      ${S.loginInfo?`<p class="banner">${esc(S.loginInfo)}</p>`:''}
+      <button type="button" class="btn sm" data-act="to-ballot">بازگشت به صندوق</button>
+    </form></div>`;
+}
+
+/* ---------- admin ---------- */
+function scale(m){
+  m=Math.max(5,m); let step=1,i=0; const mult=[1,2,5];
+  while(step*5<m){i++; step=mult[i%3]*Math.pow(10,Math.floor(i/3));}
+  return {step,max:step*Math.ceil(m/step)};
+}
+function tallyRows(){
+  const t=new Map(S.candidates.map(c=>[c.id,0]));
+  for(const b of S.votes) for(const id of (b.candidate_ids||[])) if(t.has(id)) t.set(id,t.get(id)+1);
+  return S.candidates.map(c=>({c,n:t.get(c.id)||0}));
+}
+function resultsHTML(){
+  const vn=S.votes.length;
+  const head=`<div class="card"><div class="sect-head"><h2>نتایج</h2><span class="live">زنده</span></div>
+    <p style="margin-top:8px"><b>${fa(vn)}</b> نفر رأی داده‌اند.</p></div>`;
+  if(!S.candidates.length){
+    return head+`<div class="card"><h2>شروع کار</h2><ol class="steps" style="margin-top:10px">
+      <li>در «کاندیدها و وعده‌ها» کاندیدها و وعده‌هایشان را اضافه کنید و برای هر وعده «قابل انجام» یا «غیرقابل انجام» را انتخاب کنید.</li>
+      <li>در «تنظیمات» تعیین کنید هر دانش‌آموز به چند کاندید رأی بدهد.</li>
+      <li>صفحه را روی دستگاه صندوق (بدون ورود به ادمین) باز کنید. دانش‌آموزان نامشان را می‌نویسند و رأی می‌دهند؛ نام و انتخابشان همین‌جا ثبت می‌شود.</li></ol></div>`;
+  }
+  const rows=tallyRows(), mx=Math.max(0,...rows.map(r=>r.n)), sc=scale(mx);
+  const ticks=[]; for(let v=0;v<=sc.max;v+=sc.step) ticks.push(v);
+  const chart=`<div class="card"><h2>نمودار ستونی آرا</h2><div class="chart" role="img" aria-label="نمودار ستونی تعداد آرای هر کاندید">
+    <div class="plot" style="min-width:${34+rows.length*84}px"><div class="cols">
+      <div class="grid">${ticks.map(t=>`<div class="gl" style="bottom:${(t/sc.max*100).toFixed(2)}%"><span>${fa(t)}</span></div>`).join('')}</div>
+      ${rows.map(r=>`<div class="col"><div class="barbox"><div class="bar ${mx>0&&r.n===mx?'lead':''}" style="height:${(r.n/sc.max*100).toFixed(2)}%"><span class="val">${fa(r.n)}</span></div></div><div class="cname">${esc(r.c.name)}</div></div>`).join('')}
+    </div></div></div></div>`;
+  const sorted=[...rows].sort((a,b)=>b.n-a.n);
+  const table=`<div class="card"><h2>جدول نتایج</h2><div class="twrap"><table><thead><tr><th>کاندید</th><th class="n">رأی</th><th class="n">سهم از رأی‌دهندگان</th></tr></thead><tbody>
+    ${sorted.map(r=>`<tr><td>${esc(r.c.name)}</td><td class="n">${fa(r.n)}</td><td class="n">${vn?fa(Math.round(r.n/vn*100))+'٪':'—'}</td></tr>`).join('')}</tbody></table></div></div>`;
+  return head+chart+table+votersHTML();
+}
+function votersHTML(){
+  const names=new Map(S.candidates.map(c=>[c.id,c.name]));
+  const rows=[...S.votes].sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at)));
+  if(!rows.length) return `<div class="card"><h2>رأی‌دهندگان</h2><p class="muted" style="margin-top:6px">هنوز رأیی ثبت نشده است.</p></div>`;
+  const tm=t=>t?new Date(t).toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'}):'—';
+  return `<div class="card"><h2>رأی‌دهندگان (${fa(rows.length)})</h2><div class="twrap"><table><thead><tr><th>ساعت</th><th>نام</th><th>رأی به</th><th></th></tr></thead><tbody>
+    ${rows.map(b=>{
+      const key='b:'+b.id, ask=S.confirm===key;
+      const ch=(b.candidate_ids||[]).map(id=>esc(names.get(id)||'کاندید حذف‌شده')).join('، ');
+      return `<tr><td class="n">${tm(b.created_at)}</td><td>${esc(b.first)} ${esc(b.last)}</td><td>${ch}</td><td>${ask
+        ?`<button class="btn sm danger" data-act="del-ballot" data-id="${esc(b.id)}">تأیید حذف</button> <button class="btn sm" data-act="cancel-confirm">انصراف</button>`
+        :`<button class="btn sm txt-bad" data-act="ask-del" data-key="${esc(key)}">حذف</button>`}</td></tr>`;
+    }).join('')}
+  </tbody></table></div></div>`;
+}
+function candsHTML(){
+  if(!S.candidates.length) return note('هنوز کاندیدی اضافه نشده است. نام اولین کاندید را بالا بنویسید.');
+  return S.candidates.map(c=>{
+    const ps=pBy(c.id), f=ps.filter(p=>p.status==='feasible').length, x=ps.filter(p=>p.status==='infeasible').length;
+    const delC=S.confirm==='cand:'+c.id;
+    return `<div class="card cand">
+      <div class="cand-head"><div><h2>${esc(c.name)}</h2><span class="muted">${fa(ps.length)} وعده · ${fa(f)} قابل انجام · ${fa(x)} غیرقابل انجام</span></div>
+        <div class="row-actions">${delC
+          ?`<button class="btn sm danger" data-act="del-cand" data-id="${esc(c.id)}">تأیید حذف کاندید و وعده‌ها</button><button class="btn sm" data-act="cancel-confirm">انصراف</button>`
+          :`<button class="btn sm txt-bad" data-act="ask-del" data-key="cand:${esc(c.id)}">حذف</button>`}</div></div>
+      <div>${ps.map(p=>`<div class="prow"><span class="t">${esc(p.text)}</span>
+        <div class="stseg" role="group" aria-label="وضعیت وعده">
+          ${['feasible','infeasible','pending'].map(s=>`<button class="${s}" data-act="set-status" data-id="${esc(p.id)}" data-s="${s}" aria-pressed="${(p.status||'pending')===s}">${ST[s][0]}</button>`).join('')}
+        </div>
+        <button class="btn sm txt-bad" data-act="del-promise" data-id="${esc(p.id)}" aria-label="حذف وعده">حذف</button></div>`).join('')}</div>
+      <div class="addrow"><label>وعدهٔ جدید<input id="p-new-${esc(c.id)}" data-keep data-enter="add-promise" data-cid="${esc(c.id)}" maxlength="200" autocomplete="off"></label>
+        <button class="btn" data-act="add-promise" data-cid="${esc(c.id)}">افزودن وعده</button></div>
+    </div>`;
+  }).join('');
+}
+function studsHTML(){
+  const norm=s=>String(s||'').replace(/[\s‌]+/g,'').toLowerCase();
+  const qq=norm(S.q);
+  const list=S.students.filter(s=>!qq||norm(s.first+s.last).includes(qq));
+  $('#stu-title').textContent=`دانش‌آموزان دارای ثبت (${fa(S.students.length)})`;
+  if(!S.students.length) return `<li class="muted" style="padding:10px 0">هنوز کسی اضافه نشده است.</li>`;
+  if(!list.length) return `<li class="muted" style="padding:10px 0">نتیجه‌ای پیدا نشد.</li>`;
+  const voted=new Set(S.votes.map(v=>v.voter_key));
+  return list.map(s=>{
+    const has=voted.has(s.key), del=S.confirm==='stu:'+s.id, busy=S.busyPhoto===s.id;
+    return `<li class="srow"><div class="who">${avatar(s)}<div><b>${esc(s.first)} ${esc(s.last)}</b> ${has?'<span class="chip good"><i aria-hidden="true">✓</i>رأی داده</span>':''}</div></div>
+      <div class="row-actions">
+        <label class="btn sm" style="flex-direction:row;font-weight:700">${busy?'در حال بارگذاری…':(s.photo?'تغییر عکس':'افزودن عکس')}<input type="file" accept="image/*" hidden data-change="photo" data-id="${esc(s.id)}" ${busy?'disabled':''}></label>
+        ${s.photo?`<button class="btn sm" data-act="rm-photo" data-id="${esc(s.id)}">حذف عکس</button>`:''}
+        ${del?`<button class="btn sm danger" data-act="del-student" data-id="${esc(s.id)}">تأیید حذف</button><button class="btn sm" data-act="cancel-confirm">انصراف</button>`:`<button class="btn sm txt-bad" data-act="ask-del" data-key="stu:${esc(s.id)}">حذف</button>`}
+      </div></li>`;
+  }).join('');
+}
+function settingsHTML(){
+  const n=S.candidates.length, m=S.settings.maxVotes, rs=S.confirm==='reset';
+  return `<div class="card kv"><h2>تعداد رأی هر دانش‌آموز</h2>
+      <div class="stepper"><button class="btn sm" data-act="max-" aria-label="کمتر" ${m<=1?'disabled':''}>−</button><b>${fa(m)}</b><button class="btn sm" data-act="max+" aria-label="بیشتر" ${n&&m>=n?'disabled':''}>+</button><span class="muted">کاندید${n?` (از ${fa(n)} کاندید)`:''}</span></div>
+      <p class="muted">هر دانش‌آموز می‌تواند از ۱ تا همین تعداد کاندید را انتخاب کند.</p></div>
+    <div class="card kv"><h2>وضعیت صندوق</h2>
+      <button class="sw" role="switch" aria-checked="${S.settings.open}" data-act="toggle-open"><i></i><span>${S.settings.open?'صندوق باز است':'صندوق بسته است'}</span></button></div>
+    <div class="card kv"><h2>دستگاه‌ها</h2>
+      <p class="muted">دستگاه سر صندوق را وارد ادمین نکنید؛ فقط صفحهٔ اصلی را باز بگذارید. دستگاه مدیر با آدرس انتهای <b dir="ltr">#admin</b> و حساب ادمین وارد می‌شود.</p></div>
+    <div class="card kv"><h2>شروع دوبارهٔ رأی‌گیری</h2>
+      <p class="muted">همهٔ رأی‌ها پاک می‌شود. کاندیدها، وعده‌ها و عکس‌ها می‌مانند.</p>
+      <div class="row-actions">${rs?`<button class="btn danger" data-act="reset" ${S.busy?'disabled':''}>${S.busy?'در حال پاک کردن…':'تأیید پاک شدن همهٔ رأی‌ها'}</button><button class="btn" data-act="cancel-confirm">انصراف</button>`:`<button class="btn txt-bad" data-act="ask-del" data-key="reset">پاک کردن همهٔ رأی‌ها</button>`}</div></div>`;
+}
+
+/* ---------- render ---------- */
+function render(){
+  if(S.view==='admin'&&!S.isAdmin) S.view=S.authReady?'ballot':'login';
+  $('#tab-admin').hidden=!S.isAdmin;
+  $('#tab-ballot').setAttribute('aria-selected',S.view==='ballot');
+  $('#tab-admin').setAttribute('aria-selected',S.view==='admin');
+  $('#view-ballot').hidden=S.view!=='ballot';
+  $('#view-admin').hidden=S.view!=='admin';
+  $('#view-login').hidden=S.view!=='login';
+  $('#banner').innerHTML=S.err?`<div class="banner">${esc(S.err)}</div>`:'';
+  if(S.view==='ballot') setHTML($('#b-root'),ballotHTML());
+  if(S.view==='login') setHTML($('#login-root'),loginHTML());
+  if(S.view==='admin'&&S.isAdmin){
+    $$('.segb').forEach(b=>b.setAttribute('aria-selected',b.dataset.sub===S.sub));
+    $$('.panel').forEach(p=>{p.hidden=p.id!=='p-'+S.sub});
+    if(S.sub==='results') setHTML($('#p-results'),resultsHTML());
+    if(S.sub==='cands') setHTML($('#cand-list'),candsHTML());
+    if(S.sub==='studs') setHTML($('#stu-list'),studsHTML());
+    if(S.sub==='settings') setHTML($('#p-settings'),settingsHTML());
+  }
+  const foot=$('#foot');
+  foot.innerHTML=(!S.isAdmin&&S.view==='ballot'&&S.authReady)?`<button class="btn sm" data-act="goto-login">ورود ادمین</button>`:'';
+}
+
+/* ---------- data ---------- */
+async function loadPublic(){
+  const [st,c,p]=await Promise.all([
+    sb.from('settings').select('max_votes,is_open').eq('id',1).maybeSingle(),
+    sb.from('candidates').select('id,name').order('created_at'),
+    sb.from('promises').select('id,candidate_id,text,status').order('created_at')
+  ]);
+  for(const r of [st,c,p]) if(r.error) throw r.error;
+  S.settings={maxVotes:Math.max(1,(st.data&&st.data.max_votes)||1),open:!st.data||st.data.is_open!==false};
+  S.candidates=c.data||[];
+  S.promises=(p.data||[]).map(x=>({id:x.id,candidateId:x.candidate_id,text:x.text,status:x.status}));
+  S.loaded=true;S.slow=false;S.err='';
+}
+async function loadAdmin(){
+  const [s,v]=await Promise.all([
+    sb.from('students').select('id,first,last,key,photo_path').order('created_at'),
+    sb.from('votes').select('id,voter_key,first,last,candidate_ids,created_at').order('created_at')
+  ]);
+  for(const r of [s,v]) if(r.error) throw r.error;
+  S.students=(s.data||[]).map(x=>({id:x.id,first:x.first,last:x.last,key:x.key,photo:x.photo_path}));
+  S.votes=v.data||[];
+}
+const sigOf=()=>JSON.stringify([S.settings,S.candidates,S.promises,S.students,S.votes]);
+async function refresh(force){
+  try{
+    await loadPublic(); if(S.isAdmin) await loadAdmin();
+  }catch(e){console.error(e); if(!S.loaded){S.slow=true;} else {S.err='ارتباط با دیتابیس قطع شد. دوباره تلاش می‌شود.'}; render(); return;}
+  const s=sigOf(); if(force||s!==lastSig||S.err){lastSig=s;S.err='';render();}
+}
+function startRealtime(){
+  if(rtChannel||!sb) return;
+  rtChannel=sb.channel('votes-live').on('postgres_changes',{event:'*',schema:'public',table:'votes'},()=>{
+    clearTimeout(rtTimer); rtTimer=setTimeout(()=>refresh(),300);
+  }).subscribe();
+}
+function stopRealtime(){ if(rtChannel){try{sb.removeChannel(rtChannel)}catch(_){} rtChannel=null;} }
+async function checkAdmin(){
+  S.authReady=true;
+  if(!S.session){S.isAdmin=false;S.students=[];S.votes=[];stopRealtime();render();return;}
+  let ok=false;
+  try{const r=await sb.rpc('is_admin'); ok=!!r.data;}catch(e){console.error(e)}
+  S.isAdmin=ok;
+  if(ok){
+    try{await loadAdmin()}catch(e){console.error(e)}
+    startRealtime();
+    if(S.view==='login'||location.hash==='#admin') S.view='admin';
+  } else {S.students=[];S.votes=[];stopRealtime();}
+  lastSig=sigOf(); render();
+}
+
+/* ---------- actions ---------- */
+const guard=fn=>async(...a)=>{try{await fn(...a)}catch(e){console.error(e);toast(errMsg(e),'bad')}};
+const mutate=fn=>guard(async(...a)=>{await fn(...a); await refresh(true)});
+const ACT={
+  view(t){S.view=t.dataset.v;render()},
+  sub(t){S.sub=t.dataset.sub;S.confirm=null;render()},
+  'ask-del'(t){S.confirm=t.dataset.key;render()},
+  'cancel-confirm'(){S.confirm=null;render()},
+  'goto-login'(){location.hash='#admin';S.view=S.isAdmin?'admin':'login';S.loginErr='';S.loginInfo='';render()},
+  'to-ballot'(){history.replaceState(null,'',location.pathname+location.search);S.view='ballot';render()},
+
+  /* ballot */
+  login:guard(async()=>{
+    const B=S.b; if(B.busy) return;
+    const first=$('#f-first').value.trim(), last=$('#f-last').value.trim();
+    if(!first||!last){B.err='نام و نام خانوادگی را کامل بنویسید.';render();return;}
+    B.busy=true;B.err='';render();
+    try{
+      const {data,error}=await sb.rpc('voter_status',{p_first:first,p_last:last});
+      if(error){B.err=voteErr(error);return;}
+      if(data&&data.voted){B.err='با این نام قبلاً رأی ثبت شده است.';return;}
+      B.student={first,last,photo:(data&&data.photo)||null};B.sel=new Set();B.confirm=false;B.step='paper';
+    }finally{B.busy=false;render();}
+  }),
+  toggle(t){
+    const B=S.b, id=t.dataset.id, max=Math.min(S.settings.maxVotes,S.candidates.length);
+    if(B.sel.has(id)) B.sel.delete(id);
+    else if(B.sel.size>=max){toast(`حداکثر ${fa(max)} کاندید را می‌توانید انتخاب کنید.`,'bad');return;}
+    else B.sel.add(id);
+    B.err='';render();
+  },
+  review(){const B=S.b; if(!B.sel.size) return; B.confirm=true;B.err='';render()},
+  back(){S.b.confirm=false;S.b.err='';render()},
+  'cancel-ballot':()=>resetBallot(),
+  again:()=>resetBallot(),
+  cast:guard(async()=>{
+    const B=S.b; if(B.busy||!B.student) return;
+    const ids=S.candidates.filter(c=>B.sel.has(c.id)).map(c=>c.id);
+    B.busy=true;B.err='';render();
+    try{
+      const {error}=await sb.rpc('cast_vote',{p_first:B.student.first,p_last:B.student.last,p_candidates:ids});
+      if(error){
+        B.err=voteErr(error);
+        if(/already_voted|closed/.test(error.message||'')){B.step='login';B.student=null;B.confirm=false;}
+        return;
+      }
+      B.step='done';B.student=null;B.sel=new Set();B.confirm=false;
+      clearTimeout(doneTimer);doneTimer=setTimeout(resetBallot,8000);
+    }finally{B.busy=false;render();}
+  }),
+
+  /* login */
+  signin:async()=>{
+    if(S.loginBusy) return; S.loginErr='';S.loginInfo='';
+    const code=($('#l-code').value||'').trim();
+    if(S.session){S.loginBusy=true;render();try{await afterAuth(code)}finally{S.loginBusy=false;render()};return;}
+    const email=($('#l-email').value||'').trim(), password=$('#l-pass').value||'';
+    if(!email||!password){S.loginErr='ایمیل و رمز را بنویسید.';render();return;}
+    S.loginBusy=true;render();
+    try{
+      const {error}=await sb.auth.signInWithPassword({email,password});
+      if(error){S.loginErr=/Invalid login/i.test(error.message)?'ایمیل یا رمز درست نیست.':/not confirmed/i.test(error.message)?'ایمیل هنوز تأیید نشده است. لینک ارسال‌شده به ایمیل را باز کنید.':errMsg(error);return;}
+      const {data}=await sb.auth.getSession(); S.session=data.session;
+      await afterAuth(code);
+    }finally{S.loginBusy=false;render();}
+  },
+  signup:async()=>{
+    if(S.loginBusy) return; S.loginErr='';S.loginInfo='';
+    const email=($('#l-email').value||'').trim(), password=$('#l-pass').value||'', code=($('#l-code').value||'').trim();
+    if(!email||password.length<6){S.loginErr='ایمیل و رمز (حداقل ۶ کاراکتر) را بنویسید.';render();return;}
+    if(!code){S.loginErr='برای ساخت حساب ادمین، کد راه‌اندازی لازم است.';render();return;}
+    S.loginBusy=true;render();
+    try{
+      const {data,error}=await sb.auth.signUp({email,password});
+      if(error){S.loginErr=/registered/i.test(error.message)?'این ایمیل قبلاً ثبت شده است. «ورود» را بزنید.':errMsg(error);return;}
+      if(!data.session){S.loginInfo='ایمیل تأیید برای شما فرستاده شد. لینکش را باز کنید، بعد برگردید و با همین ایمیل، رمز و کد راه‌اندازی «ورود» بزنید.';return;}
+      S.session=data.session; await afterAuth(code);
+    }finally{S.loginBusy=false;render();}
+  },
+  logout:async()=>{
+    try{await sb.auth.signOut()}catch(e){console.error(e)}
+    S.session=null;S.isAdmin=false;S.students=[];S.votes=[];stopRealtime();
+    history.replaceState(null,'',location.pathname+location.search);S.view='ballot';render();
+  },
+
+  /* candidates & promises */
+  'add-cand':mutate(async()=>{
+    const el=$('#cand-name'), name=el.value.trim(); if(!name) return;
+    await q(sb.from('candidates').insert({name})); el.value='';el.focus();
+  }),
+  'del-cand':mutate(async(t)=>{S.confirm=null;await q(sb.from('candidates').delete().eq('id',t.dataset.id))}),
+  'add-promise':mutate(async(t)=>{
+    const cid=t.dataset.cid, el=document.getElementById('p-new-'+cid), text=el.value.trim(); if(!text) return;
+    await q(sb.from('promises').insert({candidate_id:cid,text,status:'pending'})); el.value='';
+  }),
+  'set-status':mutate(async(t)=>{await q(sb.from('promises').update({status:t.dataset.s}).eq('id',t.dataset.id))}),
+  'del-promise':mutate(async(t)=>{await q(sb.from('promises').delete().eq('id',t.dataset.id))}),
+  'del-ballot':mutate(async(t)=>{S.confirm=null;await q(sb.from('votes').delete().eq('id',t.dataset.id));toast('رأی حذف شد. این نام می‌تواند دوباره رأی بدهد.')}),
+
+  /* students (photos) */
+  'add-student':mutate(async()=>{
+    const f=$('#st-first'), l=$('#st-last'), first=f.value.trim(), last=l.value.trim();
+    if(!first||!last){toast('نام و نام خانوادگی را کامل بنویسید.','bad');return;}
+    await q(sb.from('students').insert({first,last,key:''}));
+    f.value='';l.value='';f.focus();
+  }),
+  'del-student':mutate(async(t)=>{
+    const s=S.students.find(x=>x.id===t.dataset.id); S.confirm=null;
+    await q(sb.from('students').delete().eq('id',t.dataset.id));
+    if(s&&s.photo){try{await sb.storage.from('photos').remove([s.photo])}catch(_){}}
+  }),
+  'rm-photo':mutate(async(t)=>{
+    const s=S.students.find(x=>x.id===t.dataset.id); if(!s||!s.photo) return;
+    await q(sb.from('students').update({photo_path:null}).eq('id',s.id));
+    try{await sb.storage.from('photos').remove([s.photo])}catch(_){}
+  }),
+
+  /* settings */
+  'max-':mutate(async()=>{await q(sb.from('settings').update({max_votes:Math.max(1,S.settings.maxVotes-1)}).eq('id',1))}),
+  'max+':mutate(async()=>{await q(sb.from('settings').update({max_votes:Math.min(S.candidates.length||99,S.settings.maxVotes+1)}).eq('id',1))}),
+  'toggle-open':mutate(async()=>{await q(sb.from('settings').update({is_open:!S.settings.open}).eq('id',1))}),
+  reset:guard(async()=>{
+    if(S.busy) return; S.busy=true; render();
+    try{await q(sb.from('votes').delete().not('id','is',null)); S.confirm=null; toast('همهٔ رأی‌ها پاک شد.'); await refresh(true)}
+    finally{S.busy=false;render();}
+  })
+};
+async function afterAuth(code){
+  if(code){
+    const {error}=await sb.rpc('claim_admin',{p_code:code});
+    if(error){S.loginErr=/bad_code/.test(error.message)?'کد راه‌اندازی درست نیست یا قبلاً استفاده شده است.':errMsg(error);}
+  }
+  await checkAdmin();
+  if(!S.isAdmin&&!S.loginErr) S.loginErr='این حساب ادمین نیست. اگر اولین بار است، کد راه‌اندازی را وارد کنید.';
+  if(S.isAdmin){S.view='admin';S.loginErr='';location.hash='#admin';}
+}
+
+async function toSquareJpeg(file,size){
+  const url=URL.createObjectURL(file);
+  try{
+    const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=url});
+    const s=Math.min(img.naturalWidth,img.naturalHeight), sx=(img.naturalWidth-s)/2, sy=(img.naturalHeight-s)/2;
+    const c=document.createElement('canvas'); c.width=c.height=Math.min(size,s);
+    c.getContext('2d').drawImage(img,sx,sy,s,s,0,0,c.width,c.height);
+    return await new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(new Error('blob')),'image/jpeg',0.86));
+  }finally{URL.revokeObjectURL(url)}
+}
+const CHG={
+  photo:async(t)=>{
+    const file=t.files&&t.files[0], id=t.dataset.id; t.value='';
+    if(!file) return;
+    const st=S.students.find(x=>x.id===id); if(!st) return;
+    S.busyPhoto=id;render();
+    try{
+      let blob;
+      try{blob=await toSquareJpeg(file,360)}catch(e){toast('این عکس خوانده نشد. عکس JPG یا PNG انتخاب کنید.','bad');return;}
+      const path=`${id}-${Date.now()}.jpg`;
+      const up=await sb.storage.from('photos').upload(path,blob,{contentType:'image/jpeg'});
+      if(up.error) throw up.error;
+      const old=st.photo;
+      await q(sb.from('students').update({photo_path:path}).eq('id',id));
+      if(old){try{await sb.storage.from('photos').remove([old])}catch(_){}}
+      await refresh(true);
+    }catch(e){console.error(e);toast(errMsg(e),'bad')}
+    finally{S.busyPhoto=null;render();}
+  }
+};
+
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-act]'); if(!t||!ACT[t.dataset.act]) return;
+  e.preventDefault(); ACT[t.dataset.act](t,e);
+});
+document.addEventListener('change',e=>{const t=e.target.closest('[data-change]'); if(t&&CHG[t.dataset.change]) CHG[t.dataset.change](t,e)});
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Enter') return;
+  const t=e.target.closest('[data-enter]'); if(t&&ACT[t.dataset.enter]){e.preventDefault();ACT[t.dataset.enter](t,e)}
+});
+document.addEventListener('submit',e=>{
+  const f=e.target.closest('form[data-submit]'); if(!f) return;
+  e.preventDefault(); const h=ACT[f.dataset.submit]; if(h) h(f,e);
+});
+document.addEventListener('toggle',e=>{
+  const d=e.target; if(d&&d.dataset&&d.dataset.cid){ if(d.open) S.b.open.add(d.dataset.cid); else S.b.open.delete(d.dataset.cid); }
+},true);
+document.addEventListener('error',e=>{if(e.target&&e.target.tagName==='IMG') e.target.remove()},true);
+$('#stu-search').addEventListener('input',e=>{S.q=e.target.value;if(S.view==='admin'&&S.sub==='studs') setHTML($('#stu-list'),studsHTML())});
+window.addEventListener('hashchange',()=>{if(location.hash==='#admin'&&!S.isAdmin){S.view='login';render()}});
+
+async function init(){
+  render();
+  if(!sb) return;
+  setTimeout(()=>{if(!S.loaded){S.slow=true;render()}},10000);
+  sb.auth.onAuthStateChange((ev,session)=>{
+    if(ev==='INITIAL_SESSION') return;
+    S.session=session; setTimeout(checkAdmin,0);
+  });
+  const {data}=await sb.auth.getSession(); S.session=data.session;
+  await refresh(true);
+  await checkAdmin();
+  setInterval(()=>{if(!document.hidden) refresh()},10000);
+}
+init();
+})();
+
+</script>
+</body>
+</html>
