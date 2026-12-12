@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>آکادمی دروازه‌بانی سپهر | نظرسنجی</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700;800&display=swap');
+:root{--gold:#f4c542;--navy:#071b32;--green:#12a878}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;font-family:Vazirmatn,Tahoma,sans-serif;color:#fff;background:radial-gradient(circle at 15% 15%,#174b65 0,transparent 32%),radial-gradient(circle at 85% 85%,#123e38 0,transparent 35%),linear-gradient(135deg,#061426,#0b2942 55%,#071b2c);display:flex;align-items:center;justify-content:center;padding:22px;position:relative;overflow-x:hidden}
+body:before{content:'🧤';position:fixed;left:-30px;top:10px;font-size:230px;opacity:.045;transform:rotate(-25deg);pointer-events:none}body:after{content:'⚽';position:fixed;right:-25px;bottom:-45px;font-size:250px;opacity:.05;pointer-events:none}
+.wrap{width:min(100%,900px);position:relative;z-index:1}.brand{text-align:center;margin-bottom:18px}.badge{width:76px;height:76px;border:2px solid var(--gold);border-radius:50%;display:grid;place-items:center;margin:0 auto 10px;background:#ffffff0d;font-size:37px;box-shadow:0 0 25px #f4c54230}.brand h1{font-size:clamp(22px,5vw,30px);margin:0;color:var(--gold);font-weight:800}.brand p{margin:5px 0 0;color:#c5d5e3;font-size:13px;letter-spacing:1px}
+.layout{display:grid;grid-template-columns:1.15fr .85fr;gap:16px;align-items:stretch}.card{background:#ffffff10;border:1px solid #ffffff24;backdrop-filter:blur(12px);border-radius:24px;padding:26px;box-shadow:0 18px 55px #0005}.tag{display:inline-block;background:#f4c54220;color:var(--gold);padding:5px 12px;border-radius:20px;font-size:12px;margin-bottom:12px}.question{font-size:21px;font-weight:800;line-height:1.8;margin:0 0 18px}.field{width:100%;padding:14px 15px;border-radius:13px;border:1px solid #ffffff35;background:#06182b;color:white;font:inherit;outline:none;margin-bottom:14px}.field::placeholder{color:#aab9c7}.choice{display:flex;align-items:center;gap:12px;padding:15px;margin:10px 0;border:1px solid #ffffff30;border-radius:14px;background:#ffffff08;cursor:pointer;transition:.2s}.choice:has(input:checked){border-color:var(--gold);background:#f4c54218}.choice input{accent-color:var(--gold);width:18px;height:18px}.choice strong{font-size:17px}.btn{width:100%;border:0;border-radius:13px;padding:14px;background:linear-gradient(90deg,#f4c542,#ffe28a);color:#182332;font:700 16px Vazirmatn,Tahoma;cursor:pointer;margin-top:12px}.btn:disabled{opacity:.6;cursor:wait}.msg{min-height:26px;text-align:center;margin-top:12px;font-size:14px;color:#b9f4d8}.results-card{background:#ffffff10;border:1px solid #ffffff24;backdrop-filter:blur(12px);border-radius:24px;padding:24px;box-shadow:0 18px 55px #0005}.results-card h3{margin:0 0 5px;color:var(--gold);font-size:19px}.sub{color:#c5d5e3;font-size:12px;margin:0 0 22px}.result-row{margin:18px 0}.result-head{display:flex;justify-content:space-between;align-items:center;font-weight:700}.result-head b{color:var(--gold)}.track{height:18px;background:#ffffff20;border-radius:20px;overflow:hidden;margin-top:9px}.fill{height:100%;width:0;border-radius:20px;background:linear-gradient(90deg,#0dbb86,#9be7c9);transition:width .4s}.fill.wed{background:linear-gradient(90deg,#e5a92c,#ffe28a)}.total{text-align:center;color:#d4e2ed;font-size:13px;margin:24px 0 8px}.winner{text-align:center;color:var(--gold);font-weight:700;font-size:14px;min-height:24px}.small{font-size:11px;color:#9eb0c0;text-align:center;margin-top:18px}@media(max-width:700px){.layout{grid-template-columns:1fr}.card,.results-card{padding:21px}}.small{font-size:11px;color:#9eb0c0;text-align:center;margin-top:18px}
+</style></head>
+<body><main class="wrap">
+<header class="brand"><div class="badge">🧤</div><h1>آکادمی دروازه‌بانی سپهر</h1><p>SEPEHR GOALKEEPER ACADEMY</p></header>
+<div class="layout">
+<section class="card">
+<div class="tag">نظرسنجی</div><h2 class="question">مسابقه‌ی پدر پسری را چه زمانی برگزار کنیم؟</h2>
+<input id="name" class="field" maxlength="60" placeholder="نام و نام خانوادگی خود را وارد کنید" autocomplete="name">
+<label class="choice"><input type="radio" name="choice" value="دوشنبه"><strong>۱. دوشنبه</strong></label>
+<label class="choice"><input type="radio" name="choice" value="چهارشنبه"><strong>۲. چهارشنبه</strong></label>
+<button id="voteBtn" class="btn" onclick="vote()">ثبت رأی</button><div id="msg" class="msg" aria-live="polite"></div>
+</section>
+<aside class="results-card" aria-live="polite"><h3>📊 نتیجه‌ی نظرسنجی</h3><p class="sub">آمار رأی‌ها به‌صورت زنده به‌روزرسانی می‌شود.</p>
+<div class="result-row"><div class="result-head"><span>دوشنبه</span><b id="mon">۰ رأی · ۰٪</b></div><div class="track"><div class="fill" id="monBar"></div></div></div>
+<div class="result-row"><div class="result-head"><span>چهارشنبه</span><b id="wed">۰ رأی · ۰٪</b></div><div class="track"><div class="fill wed" id="wedBar"></div></div></div>
+<p class="total" id="total">مجموع رأی‌ها: ۰</p><div class="winner" id="winner">هنوز رأیی ثبت نشده است.</div>
+</aside></div><p class="small">با آرزوی موفقیت برای خانواده‌ی بزرگ آکادمی دروازه‌بانی سپهر</p></main>
+<script>
+const SUPABASE_URL='https://dekrtcvxwkvnrirqqiif.supabase.co';
+const SUPABASE_KEY='sb_publishable_QdccCxGTHP_Lb1g7JLnZUw_EOvo5oKK';
+const $=id=>document.getElementById(id);
+function fa(n){return Number(n).toLocaleString('fa-IR')}
+async function rpc(fn,args={}){
+  const res=await fetch(SUPABASE_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify(args)});
+  if(!res.ok)throw new Error('HTTP '+res.status);
+  return res.json();
+}
+async function refreshResults(){
+  try{
+    const r=await rpc('get_results');
+    const total=r.total||0;
+    const mp=total?Math.round(100*r.monday/total):0;
+    const wp=total?100-mp:0;
+    $('mon').textContent=fa(r.monday)+' رأی · '+fa(mp)+'٪';
+    $('wed').textContent=fa(r.wednesday)+' رأی · '+fa(wp)+'٪';
+    $('monBar').style.width=mp+'%';
+    $('wedBar').style.width=wp+'%';
+    $('total').textContent='مجموع رأی‌ها: '+fa(total);
+    $('winner').textContent=total===0?'هنوز رأیی ثبت نشده است.':r.monday>r.wednesday?'🏆 فعلاً دوشنبه بیشترین رأی را دارد':r.wednesday>r.monday?'🏆 فعلاً چهارشنبه بیشترین رأی را دارد':'🤝 دو گزینه مساوی هستند';
+  }catch(e){
+    console.error(e);
+    $('winner').textContent='دریافت نتایج ممکن نشد. اینترنت را بررسی کنید.';
+  }
+}
+async function vote(){
+  const name=$('name').value.trim();
+  const selected=document.querySelector('input[name="choice"]:checked');
+  const msg=$('msg'),btn=$('voteBtn');
+  if(name.length<3){msg.textContent='لطفاً نام و نام خانوادگی را وارد کنید.';return}
+  if(!selected){msg.textContent='لطفاً یکی از روزها را انتخاب کنید.';return}
+  btn.disabled=true;msg.textContent='در حال ثبت رأی…';
+  try{
+    const r=await rpc('submit_vote',{p_name:name,p_choice:selected.value});
+    msg.textContent=r.message;
+    if(r.ok){$('name').value='';selected.checked=false;await refreshResults()}
+  }catch(e){
+    console.error(e);
+    msg.textContent='خطا در ثبت رأی. دوباره تلاش کنید.';
+  }finally{btn.disabled=false}
+}
+refreshResults();setInterval(refreshResults,15000);
+</script></body></html>
