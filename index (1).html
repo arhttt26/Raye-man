@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A2M Video Converter</title>
+<style>
+:root{color-scheme:light;--navy:#142b4a;--blue:#2563eb;--bg:#eef2f7;--ink:#17263c}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#eaf0f8,#f7f9fc);font-family:Tahoma,"Segoe UI",sans-serif;color:var(--ink);min-height:100vh}
+header{background:linear-gradient(110deg,#10243e,#1e4774);color:#fff;padding:27px 18px;text-align:center;box-shadow:0 5px 20px #142b4a22}
+header h1{font-size:clamp(20px,4vw,29px);margin:0 0 8px;direction:ltr;letter-spacing:1px}header p{margin:0;color:#d4e2f2;font-size:13px}
+main{width:min(760px,calc(100% - 26px));margin:24px auto 40px}
+.panel{background:#fff;border:1px solid #e1e8f0;border-radius:18px;padding:20px;margin:14px 0;box-shadow:0 10px 30px #1c35520c}
+h2{font-size:15px;margin:0 0 14px;color:var(--navy)}
+.drop{border:2px dashed #9bb3d0;border-radius:14px;padding:25px 14px;text-align:center;background:#f8fbff;cursor:pointer;transition:.2s}
+.drop.drag{border-color:var(--blue);background:#eff6ff}.drop strong{display:block;margin:7px 0;color:#23466e}.drop small{color:#718096}
+input[type=file]{display:none}.filename{font-size:12px;color:#2563eb;margin-top:10px;overflow-wrap:anywhere}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+label{display:block;font-size:12px;color:#526174;margin-bottom:7px}
+select{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:10px;background:white;font:inherit;color:#1f2937}
+button,.download{border:0;border-radius:11px;padding:13px 18px;font:inherit;font-weight:bold;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.primary{width:100%;background:#0f9d72;color:white;margin-top:17px}.primary:disabled{opacity:.55;cursor:not-allowed}
+.progressline{height:13px;background:#e8eef5;border-radius:20px;overflow:hidden;margin:12px 0 8px}.progress{height:100%;width:0;background:linear-gradient(90deg,#2563eb,#0f9d72);transition:width .2s}
+.status{font-size:12px;color:#526174;min-height:18px}.download{background:#e8f7f1;color:#08734f;margin-top:12px;display:none}
+.note{font-size:11px;line-height:1.9;color:#64748b}.pill{display:inline-block;background:#eaf2ff;color:#2459a5;padding:4px 9px;border-radius:30px;font-size:10px;margin:2px}
+footer{text-align:center;color:#718096;font-size:11px;padding:0 15px 25px}
+@media(max-width:520px){.grid{grid-template-columns:1fr}.panel{padding:16px}}
+</style>
+</head>
+<body>
+<header><h1>A2M VIDEO CONVERTER</h1><p>مبدل ویدئو و صدا در مرورگر — بدون آپلود فایل به سرور</p></header>
+<main>
+<section class="panel">
+<h2>۱. انتخاب فایل</h2>
+<div class="drop" id="drop">
+<div style="font-size:30px">🎬</div><strong>فایل ویدئویی یا صوتی را انتخاب کن</strong>
+<small>یا فایل را اینجا بکش و رها کن</small>
+<div class="filename" id="filename">هنوز فایلی انتخاب نشده</div>
+<input id="file" type="file" accept="video/*,audio/*,.mkv,.avi,.mov,.webm,.3gp">
+</div>
+</section>
+<section class="panel">
+<h2>۲. تنظیمات خروجی</h2>
+<div class="grid">
+<div><label for="format">فرمت خروجی</label><select id="format"><option value="mp4">MP4</option><option value="mkv">MKV</option><option value="avi">AVI</option><option value="mov">MOV</option><option value="webm">WebM</option><option value="3gp">3GP</option><option value="mp3">MP3 (فقط صدا)</option></select></div>
+<div><label for="quality">کیفیت / اندازه تصویر</label><select id="quality"><option value="480">کم — 480p</option><option value="720" selected>متوسط — 720p</option><option value="1080">زیاد — 1080p</option><option value="original">بدون تغییر اندازه</option></select></div>
+</div>
+<button class="primary" id="convert" disabled>تبدیل فایل</button>
+</section>
+<section class="panel">
+<h2>۳. وضعیت تبدیل</h2>
+<div class="progressline"><div class="progress" id="bar"></div></div>
+<div class="status" id="status">ابتدا یک فایل انتخاب کن.</div>
+<a class="download" id="download">⬇ دریافت فایل تبدیل‌شده</a>
+<p class="note">حریم خصوصی: فایل ورودی برای تبدیل روی دستگاه خودت پردازش می‌شود و به سرور سایت آپلود نمی‌شود. موتور تبدیل FFmpeg هنگام اولین استفاده از اینترنت بارگیری می‌شود؛ پس از بارگیری ممکن است مرورگر آن را ذخیره کند.</p>
+</section>
+<section class="panel">
+<h2>فرمت‌های پشتیبانی‌شده</h2>
+<span class="pill">MP4</span><span class="pill">MKV</span><span class="pill">AVI</span><span class="pill">MOV</span><span class="pill">WebM</span><span class="pill">3GP</span><span class="pill">MP3</span>
+<p class="note">تبدیل فایل‌های حجیم ممکن است به حافظه زیاد و زمان بیشتری نیاز داشته باشد. بهتر است هنگام تبدیل، این صفحه را باز نگه داری.</p>
+</section>
+</main>
+<footer>A2M Studio · پردازش محلی در مرورگر</footer>
+<script type="module">
+import { FFmpeg } from "https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/esm/index.js";
+import { toBlobURL } from "https://cdn.jsdelivr.net/npm/@ffmpeg/util@0.12.1/dist/esm/index.js";
+
+const $ = id => document.getElementById(id);
+const ffmpeg = new FFmpeg();
+let selected = null, loaded = false, outputUrl = null;
+const drop = $("drop"), fileInput = $("file");
+
+function setStatus(s){$("status").textContent=s;}
+function setProgress(p){$("bar").style.width=Math.max(0,Math.min(100,p))+"%";}
+function chooseFile(f){
+ if(!f)return;
+ selected=f;$("filename").textContent=f.name+" ("+(f.size/1024/1024).toFixed(1)+" MB)";
+ $("convert").disabled=false;$("download").style.display="none";setProgress(0);setStatus("فایل انتخاب شد؛ آماده تبدیل.");
+}
+drop.addEventListener("click",()=>fileInput.click());
+fileInput.addEventListener("change",e=>chooseFile(e.target.files[0]));
+drop.addEventListener("dragover",e=>{e.preventDefault();drop.classList.add("drag")});
+drop.addEventListener("dragleave",()=>drop.classList.remove("drag"));
+drop.addEventListener("drop",e=>{e.preventDefault();drop.classList.remove("drag");chooseFile(e.dataTransfer.files[0])});
+$("format").addEventListener("change",()=>{$("quality").disabled=$("format").value==="mp3"});
+
+async function loadEngine(){
+ if(loaded)return;
+ setStatus("در حال دریافت موتور تبدیل FFmpeg از اینترنت…");
+ const coreBase="https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/umd";
+ const ffmpegBase = "https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/esm";
+ await ffmpeg.load({
+  classWorkerURL: await toBlobURL(ffmpegBase + "/worker.js", "text/javascript"),
+  coreURL: await toBlobURL(coreBase + "/ffmpeg-core.js", "text/javascript"),
+  wasmURL: await toBlobURL(coreBase + "/ffmpeg-core.wasm", "application/wasm")
+ });
+ loaded=true;
+}
+ffmpeg.on("progress",({progress})=>{setProgress(progress*100);setStatus("در حال تبدیل… "+Math.round(progress*100)+"٪");});
+
+$("convert").addEventListener("click",async()=>{
+ if(!selected)return;
+ const btn=$("convert");btn.disabled=true;$("download").style.display="none";setProgress(0);
+ try{
+  await loadEngine();
+  const ext=selected.name.includes(".")?selected.name.split(".").pop().toLowerCase():"bin";
+  const inputName="input."+ext, format=$("format").value, outputName="converted."+format;
+  setStatus("در حال آماده‌سازی فایل…");
+  await ffmpeg.writeFile(inputName,new Uint8Array(await selected.arrayBuffer()));
+  let args=["-i",inputName];
+  if(format==="mp3") args.push("-vn","-codec:a","libmp3lame","-q:a","2");
+  else {
+   const q=$("quality").value;
+   if(q!=="original")args.push("-vf",`scale=-2:${q}`);
+   if(["mp4","mkv","mov"].includes(format))args.push("-c:v","libx264","-preset","ultrafast","-crf","23","-c:a","aac");
+   else if(format==="avi")args.push("-c:v","mpeg4","-q:v","5","-c:a","libmp3lame");
+   else if(format==="webm")args.push("-c:v","libvpx","-deadline","realtime","-cpu-used","8","-b:v","1M","-c:a","libopus");
+   else if(format==="3gp")args.push("-c:v","h263","-c:a","aac","-strict","-2");
+  }
+  args.push("-y",outputName);
+  setStatus("تبدیل شروع شد…");
+  await ffmpeg.exec(args);
+  const data=await ffmpeg.readFile(outputName);
+  if(outputUrl)URL.revokeObjectURL(outputUrl);
+  const mime={mp4:"video/mp4",mkv:"video/x-matroska",avi:"video/x-msvideo",mov:"video/quicktime",webm:"video/webm","3gp":"video/3gpp",mp3:"audio/mpeg"}[format];
+  outputUrl=URL.createObjectURL(new Blob([data.buffer],{type:mime}));
+  const link=$("download");link.href=outputUrl;
+  const stem=selected.name.replace(/\.[^.]+$/,"");
+  link.download=stem+"_converted."+format;link.style.display="inline-flex";
+  setProgress(100);setStatus("تبدیل با موفقیت انجام شد. فایل آماده دریافت است.");
+ }catch(err){
+  console.error(err);const msg = err?.message || String(err);
+  setStatus("خطا: " + msg + " — اگر خطای Worker یا بارگیری موتور دیدی، صفحه را با اینترنت و مرورگر به‌روز دوباره باز کن.");
+ }finally{btn.disabled=false;}
+});
+</script>
+</body></html>
